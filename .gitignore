@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+graphify-out/
+.claude/skills/
+result
+node_modules/
+.claude/settings.local.json

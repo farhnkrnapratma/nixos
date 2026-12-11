@@ -4,6 +4,7 @@
 
 graphify-out/
 .claude/skills/
+.agents/skills/
 result
 node_modules/
 .claude/settings.local.json

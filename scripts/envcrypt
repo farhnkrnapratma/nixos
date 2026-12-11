@@ -5,9 +5,15 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # Synopsis: Secure in-place GPG encryption/decryption for secrets/env.toml.
-# This script prevents double-encryption by verifying the file's packets.
-# If an encryption attempt is made on an already encrypted file,
-# it will gracefully exit with a success message instead of failing or decrypting.
+#
+# Encrypting an already encrypted file is a no-op, so the file never gains a
+# second layer. Decrypting peels every layer until the content is no longer a
+# GPG message, so a file that was encrypted twice is still recovered, and it
+# only reports success after the result is verified as non-empty plaintext.
+#
+# Caveats: shred cannot guarantee erasure on copy-on-write filesystems such as
+# btrfs, and every `nix flake check` or `nixos-rebuild` that runs while the file
+# is decrypted copies it into the world-readable /nix/store.
 
 set -Eeuo pipefail
 shopt -s inherit_errexit
@@ -16,10 +22,11 @@ umask 077
 readonly DEFAULT_RECIPIENT="440D2C6DF110AF257A97C26507723A92A04788B3"
 readonly RECIPIENT="${ENVCRYPT_RECIPIENT:-${DEFAULT_RECIPIENT}}"
 readonly TARGET="secrets/env.toml"
+readonly MAX_LAYERS=3
 PROGRAM="$(basename -- "${0}")"
 readonly PROGRAM
 
-tmpfile=""
+tmpfiles=()
 
 die()
 {
@@ -27,15 +34,24 @@ die()
   exit 1
 }
 
+usage_die()
+{
+  printf 'error: %s\n\n' "$*" >&2
+  usage >&2
+  exit 2
+}
+
 usage()
 {
   printf 'Usage: %s <option>\n\n' "${PROGRAM}"
   printf 'Options:\n'
   printf '  -e, --encrypt  Encrypt %s (skips if already encrypted)\n' "${TARGET}"
-  printf '  -d, --decrypt  Decrypt %s (skips if already plaintext)\n' "${TARGET}"
+  printf '  -d, --decrypt  Decrypt %s, every layer (skips if already plaintext)\n' "${TARGET}"
+  printf '  -s, --status   Print whether %s is encrypted, and to which keys\n' "${TARGET}"
   printf '  -h, --help     Show this help\n\n'
   printf 'Environment:\n'
-  printf '  ENVCRYPT_RECIPIENT  Key to encrypt to (default: %s)\n' "${DEFAULT_RECIPIENT}"
+  printf '  ENVCRYPT_RECIPIENT  Key to encrypt to (default: %s)\n\n' "${DEFAULT_RECIPIENT}"
+  printf 'Exit status: 0 success, 1 failure, 2 usage error.\n'
 }
 
 require_cmd()
@@ -66,14 +82,31 @@ secure_remove()
 
 cleanup()
 {
-  if [[ -n ${tmpfile} ]]; then
-    secure_remove "${tmpfile}"
-  fi
+  local file
+
+  for file in "${tmpfiles[@]}"; do
+    secure_remove "${file}"
+  done
+  tmpfiles=()
 }
 
 new_tmpfile()
 {
-  tmpfile="$(mktemp -- "${TARGET}.XXXXXXXXXX")" || die "Cannot create a temporary file"
+  local file
+
+  file="$(mktemp -- "${TARGET}.XXXXXXXXXX")" || die "Cannot create a temporary file"
+  tmpfiles+=("${file}")
+  REPLY="${file}"
+}
+
+forget_tmpfile()
+{
+  local file kept=()
+
+  for file in "${tmpfiles[@]}"; do
+    [[ ${file} == "${1}" ]] || kept+=("${file}")
+  done
+  tmpfiles=("${kept[@]}")
 }
 
 packet_list()
@@ -89,6 +122,11 @@ is_encrypted()
   grep -qE '^:(pubkey|symkey) enc packet:' <<< "${packets}"
 }
 
+packet_keyids()
+{
+  packet_list "${1}" | sed -nE 's/^:pubkey enc packet: .*keyid ([0-9A-Fa-f]+)$/\1/p'
+}
+
 recipient_keyids()
 {
   local keys
@@ -100,13 +138,13 @@ recipient_keyids()
 
 encrypted_to_recipient()
 {
-  local packets keyids keyid
+  local keyids keyid found
 
-  packets="$(packet_list "${1}")" || return 1
+  found="$(packet_keyids "${1}")" || return 1
   keyids="$(recipient_keyids)" || return 1
   while read -r keyid; do
     [[ -n ${keyid} ]] || continue
-    if grep -qE "^:pubkey enc packet: .*keyid ${keyid}\$" <<< "${packets}"; then
+    if grep -qix -- "${keyid}" <<< "${found}"; then
       return 0
     fi
   done <<< "${keyids}"
@@ -115,6 +153,14 @@ encrypted_to_recipient()
 
 check_target()
 {
+  local dir
+
+  dir="$(dirname -- "${TARGET}")"
+  [[ ! -L ${dir} ]] || die "'${dir}' is a symbolic link"
+  [[ -d ${dir} ]] || die "'${dir}' not found"
+  if [[ -n "$(find "${dir}" -maxdepth 0 -perm /022 2> /dev/null)" ]]; then
+    die "'${dir}' is writable by group or others; run: chmod go-w '${dir}'"
+  fi
   [[ ! -L ${TARGET} ]] || die "'${TARGET}' is a symbolic link"
   [[ -f ${TARGET} ]] || die "'${TARGET}' not found"
   [[ -r ${TARGET} && -w ${TARGET} ]] || die "'${TARGET}' is not readable and writable"
@@ -129,6 +175,8 @@ lock_target()
 
 do_encrypt()
 {
+  local out
+
   if is_encrypted "${TARGET}"; then
     printf 'Notice: %s is already encrypted. Nothing to do.\n' "${TARGET}"
     return 0
@@ -140,57 +188,81 @@ do_encrypt()
 
   printf 'Action: Encrypting %s...\n' "${TARGET}"
   new_tmpfile
-  gpg --batch --no-tty --yes --recipient "${RECIPIENT}" --output "${tmpfile}" --encrypt -- "${TARGET}" \
+  out="${REPLY}"
+  gpg --batch --no-tty --yes --recipient "${RECIPIENT}" --output "${out}" --encrypt -- "${TARGET}" \
     || die "Encryption failed"
-  encrypted_to_recipient "${tmpfile}" || die "Encrypted output could not be verified"
+  is_encrypted "${out}" || die "Encrypted output is not a GPG message"
+  encrypted_to_recipient "${out}" || die "Encrypted output is not addressed to '${RECIPIENT}'"
 
   if ! overwrite "${TARGET}"; then
-    local kept="${tmpfile}"
-    tmpfile=""
-    die "Cannot overwrite the plaintext; encrypted copy kept at ${kept}"
+    forget_tmpfile "${out}"
+    die "Cannot overwrite the plaintext; encrypted copy kept at ${out}"
   fi
-  mv -f -- "${tmpfile}" "${TARGET}"
-  tmpfile=""
+  mv -f -- "${out}" "${TARGET}"
+  forget_tmpfile "${out}"
   printf 'Success: %s is now encrypted.\n' "${TARGET}"
 }
 
 do_decrypt()
 {
+  local current="${TARGET}" next layers=0
+
   if ! is_encrypted "${TARGET}"; then
     printf 'Notice: %s is already plaintext. Nothing to do.\n' "${TARGET}"
     return 0
   fi
 
   printf 'Action: Decrypting %s...\n' "${TARGET}"
-  new_tmpfile
-  gpg --batch --yes --output "${tmpfile}" --decrypt -- "${TARGET}" || die "Decryption failed"
-  [[ -s ${tmpfile} ]] || die "Decrypted output is empty"
+  while is_encrypted "${current}"; do
+    ((layers < MAX_LAYERS)) || die "'${TARGET}' has more than ${MAX_LAYERS} encryption layers"
+    new_tmpfile
+    next="${REPLY}"
+    gpg --batch --yes --output "${next}" --decrypt -- "${current}" || die "Decryption failed"
+    [[ -s ${next} ]] || die "Decrypted output is empty"
+    if [[ ${current} != "${TARGET}" ]]; then
+      secure_remove "${current}"
+      forget_tmpfile "${current}"
+    fi
+    current="${next}"
+    layers=$((layers + 1))
+  done
 
-  mv -f -- "${tmpfile}" "${TARGET}"
-  tmpfile=""
-  printf 'Success: %s is now plaintext.\n' "${TARGET}"
+  mv -f -- "${current}" "${TARGET}"
+  forget_tmpfile "${current}"
+  if ((layers > 1)); then
+    printf 'Success: %s is now plaintext (%d encryption layers removed; encrypt it again to store one).\n' \
+      "${TARGET}" "${layers}"
+  else
+    printf 'Success: %s is now plaintext.\n' "${TARGET}"
+  fi
+}
+
+do_status()
+{
+  local keyids
+
+  if ! is_encrypted "${TARGET}"; then
+    printf '%s: plaintext\n' "${TARGET}"
+    return 0
+  fi
+  keyids="$(packet_keyids "${TARGET}" | paste -sd ' ' -)"
+  printf '%s: encrypted (key ids: %s)\n' "${TARGET}" "${keyids:-unknown}"
 }
 
 main()
 {
   local action
 
-  (($# == 1)) || {
-    usage >&2
-    exit 1
-  }
+  (($# == 1)) || usage_die "expected exactly one option"
   case "${1}" in
     -e | --encrypt) action=do_encrypt ;;
     -d | --decrypt) action=do_decrypt ;;
+    -s | --status) action=do_status ;;
     -h | --help)
       usage
       exit 0
       ;;
-    *)
-      printf 'error: unknown option: %s\n\n' "${1}" >&2
-      usage >&2
-      exit 1
-      ;;
+    *) usage_die "unknown option: ${1}" ;;
   esac
 
   require_cmd gpg
@@ -202,10 +274,12 @@ main()
 
   cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." || die "Cannot enter the repository root"
   check_target
-  lock_target
   trap cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
+  if [[ ${action} != do_status ]]; then
+    lock_target
+  fi
   "${action}"
 }
 

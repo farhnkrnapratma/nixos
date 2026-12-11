@@ -65,7 +65,7 @@
       "sourceType": "github"
     },
     "change-type": {
-      "commit": "fe1a40cb6465dfaaf091c0b329c1138f30906987",
+      "commit": "adba9960dc4a86bda281e355ddade1c939f4c50b",
       "computedHash": "d20b4617d8868c5df61a353ed374fee6304321dd423f7d6616521bc92846b8ae",
       "installMode": "copy",
       "skillPath": "skills/change-type/SKILL.md",
@@ -73,7 +73,7 @@
       "sourceType": "github"
     },
     "find-docs": {
-      "commit": "02e1bc114027159b90cdc106daf17b17babe87fc",
+      "commit": "bd79dd99ee929d0dacd0265d69255c8955529b11",
       "computedHash": "80e435f2020187d04db0458a72f1c3cc0d5a16ab2d252bd06719a746136b89c1",
       "installMode": "copy",
       "skillPath": "skills/find-docs/SKILL.md",
@@ -81,7 +81,7 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "ebec9a7ada4686f13e322e5874f8754070adb0e6",
+      "commit": "d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3",
       "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
       "installMode": "copy",
       "skillPath": "skills/find-skills/SKILL.md",

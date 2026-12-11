@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = [".claude/settings.json", ".gitflow", ".mcp.json", "bun.lock", "flake.lock", "package.json", "secrets/env.toml", "skills-lock.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Farhan Kurnia Pratama"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

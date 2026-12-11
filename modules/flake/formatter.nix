@@ -7,7 +7,10 @@
     projectRootFile = "flake.nix";
     programs = {
       nixfmt.enable = true;
-      nixf-diagnose.enable = true;
+      nixf-diagnose = {
+        enable = true;
+        ignore = [ "sema-primop-unknown" ];
+      };
     };
   };
 }

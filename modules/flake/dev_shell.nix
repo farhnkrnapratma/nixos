@@ -4,11 +4,11 @@
 
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, inputs', ... }:
     {
       devShells.default = pkgs.mkShellNoCC {
         nativeBuildInputs = with pkgs; [
-          just
+          inputs'.easyutils.packages.default
           reuse
           shfmt
           shellcheck

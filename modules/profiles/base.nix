@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-{ config, ... }:
+{ config, inputs, ... }:
 let
   nixos = config.flake.modules.nixos;
   hm = config.flake.modules.homeManager;
@@ -52,15 +52,15 @@ in
       home = {
         enableNixpkgsReleaseCheck = true;
         preferXdgDirectories = true;
-        packages = with pkgs; [
-          codex
-          file
-          github-copilot-cli
-          just
-          just-lsp
-          shellcheck
-          shfmt
-        ];
+        packages =
+          (with pkgs; [
+            codex
+            file
+            github-copilot-cli
+            shellcheck
+            shfmt
+          ])
+          ++ [ inputs.easyutils.packages.${pkgs.stdenv.hostPlatform.system}.default ];
       };
     };
 }

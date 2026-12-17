@@ -4,6 +4,10 @@ SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
 SPDX-License-Identifier: MIT OR Apache-2.0
 -->
 
+## Tasks
+
+Common tasks live in `run.toml` and run with [`run`](https://github.com/farhnkrnapratma/easyutils) from easyutils, which the flake installs: `run` lists them (for example `run check`, `run fmt`, `run rebuild`, `run maintain`). The tasks that need `secrets/env.toml` decrypt it with `scripts/envcrypt` and re-encrypt it on exit, even when the command fails.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

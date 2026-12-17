@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Tasks for `run` (easyutils). The ones that need secrets/env.toml in plain
+# text decrypt it first and re-encrypt it on exit, even when the command fails.
+
+# format, update, check and clean, one after another
+[maintain]
+default = "run fmt && run update && run check && run clean"
+
+# encrypt the secrets if needed, then stage every change
+[add]
+default = "./scripts/envcrypt --encrypt && git add -A"
+
+[encrypt]
+default = "./scripts/envcrypt --encrypt"
+
+[decrypt]
+default = "./scripts/envcrypt --decrypt"
+status = "./scripts/envcrypt --status"
+
+# REUSE license compliance
+[lint]
+default = "nix shell nixpkgs#reuse -c reuse lint"
+
+# the TruffleHog pre-commit hook
+[hooks]
+default = "bash .githooks/install.sh"
+
+# remove garbage and old generations
+[clean]
+default = "sudo nix-collect-garbage -d"
+
+[check]
+default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && nix flake check'
+
+[fmt]
+default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && nix fmt'
+
+# encrypt the secrets if needed, then push
+[push]
+default = "./scripts/envcrypt --encrypt && git push"
+
+# nixos-rebuild switch for this host
+[rebuild]
+default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && sudo nixos-rebuild switch --flake ".#$(hostname)"'
+
+[shell]
+default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && nix develop'
+
+[update]
+default = "nix flake update"
+
+[graph]
+default = "graphify update ."

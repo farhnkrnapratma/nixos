@@ -30,7 +30,6 @@
             jnoortheen.nix-ide
             ms-python.python
             ms-vscode.cpptools-extension-pack
-            nefrob.vscode-just-syntax
             pkief.material-icon-theme
             rust-lang.rust-analyzer
             tamasfe.even-better-toml

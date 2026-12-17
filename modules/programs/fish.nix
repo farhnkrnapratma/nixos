@@ -80,7 +80,7 @@
             end
 
             echo "(3/3) Pushing commits..."
-            just push
+            run push
           end
 
           function devel
@@ -124,20 +124,20 @@
             end
 
             echo "(2/5) Updating flakes..."
-            just update
+            run update
 
             git diff --quiet -- flake.lock; or set update true
 
             if test "$update" = true
               echo "(3/5) Rebuilding system..."
-              if not just rebuild
+              if not run rebuild
                 echo "(!) Failed at (3/5)"
                 cd $cwd 2>/dev/null
                 return 1
               end
 
               echo "(4/5) Cleaning generations..."
-              just clean
+              run clean
 
               echo "(5/5) Pushing lockfile update..."
               commit "flake(lock): update flake inputs" f "flake.lock"

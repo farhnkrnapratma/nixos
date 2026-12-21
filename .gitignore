@@ -8,3 +8,18 @@ graphify-out/
 result
 node_modules/
 .claude/settings.local.json
+
+# Claude Code only: other coding agents' configuration is never kept.
+AGENTS.md
+GEMINI.md
+.codex/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.gemini/
+.opencode/
+.roo/
+.clinerules
+.kiro/
+.github/copilot-instructions.md

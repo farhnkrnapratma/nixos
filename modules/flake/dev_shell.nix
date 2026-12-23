@@ -10,6 +10,8 @@
         nativeBuildInputs = with pkgs; [
           inputs'.easyutils.packages.default
           reuse
+          sops
+          ssh-to-age
           shfmt
           shellcheck
         ];

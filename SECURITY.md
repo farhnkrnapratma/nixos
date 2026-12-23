@@ -18,7 +18,7 @@ Please include a description of the problem and its impact, steps to reproduce (
 
 ## Scope
 
-In scope are flaws in the published configuration and scripts, in particular `scripts/envcrypt`, the handling of `secrets/`, and settings that expose a service or weaken the hosts. Third-party dependencies and services are out of scope; report those to their maintainers.
+In scope are flaws in the published configuration and scripts, in particular the handling of `secrets/` and `.sops.yaml`, and settings that expose a service or weaken the hosts. Third-party dependencies and services are out of scope; report those to their maintainers.
 
 ## What to expect
 

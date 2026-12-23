@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Who can decrypt secrets/secrets.yaml. After adding or changing a key here,
+# run `sops updatekeys secrets/secrets.yaml`.
+keys:
+  # Farhan's personal age key (~/.config/sops/age/keys.txt), for editing.
+  - &fkp age1wr7kdmpum2vz7qupcwf0h4rhrsudmrnsu2lmjj9lmfj00zfysu5qj47eal
+  # Host keys: `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub` on each host.
+  - &server age1pvkuws5t8wepnykwf0glnj025kfvm8kcjxguwfnuspwcj4t359zq0zvj2n
+  # - &workstation age1...
+creation_rules:
+  - path_regex: ^secrets/secrets\.yaml$
+    key_groups:
+      - age:
+          - *fkp
+          - *server
+          # - *workstation

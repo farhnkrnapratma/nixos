@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 ## Tasks
 
-Common tasks live in `run.toml` and run with [`run`](https://github.com/farhnkrnapratma/easyutils) from easyutils, which the flake installs: `run` lists them (for example `run check`, `run fmt`, `run rebuild`, `run maintain`). The tasks that need `secrets/env.toml` decrypt it with `scripts/envcrypt` and re-encrypt it on exit, even when the command fails.
+Common tasks live in `run.toml` and run with [`run`](https://github.com/farhnkrnapratma/easyutils) from easyutils, which the flake installs: `run` lists them (for example `run check`, `run fmt`, `run rebuild`, `run maintain`). Secrets live in `secrets/secrets.yaml`, encrypted with sops (`run secrets` edits them); everything else is plain Nix in `modules/flake/env.nix`.
 
 ## graphify
 

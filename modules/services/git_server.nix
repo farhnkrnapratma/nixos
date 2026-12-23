@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # Git over SSH (git@host:<repo>.git) with a read-only cgit web view on port 80.
+# Each host decides which interfaces may reach port 80.
 # New repositories: sudo -u git git init --bare /srv/git/<repo>.git
 { env, ... }:
 {
@@ -38,6 +39,5 @@
       # Answer on any host name or address, not only "git".
       services.nginx.virtualHosts.git.default = true;
 
-      networking.firewall.allowedTCPPorts = [ 80 ];
     };
 }

@@ -8,7 +8,16 @@
     imports = with config.flake.modules.nixos; [
       headless
       git_server
+      tailscale
       fkp
+    ];
+
+    # Reachable only through the tailnet: SSH and cgit are closed on every
+    # other interface. Without Tailscale, the only way in is the console.
+    services.openssh.openFirewall = false;
+    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
+      22
+      80
     ];
   };
 }

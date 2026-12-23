@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+version: 2.1
+
+executors:
+  nix:
+    docker:
+      - image: cimg/base:current
+    resource_class: medium
+    environment:
+      NIX_CONFIG: "experimental-features = nix-command flakes\nsandbox = false"
+
+commands:
+  setup-nix:
+    steps:
+      - run:
+          name: Install Nix
+          command: |
+            curl -fsSL -o "$HOME/nix-install" https://releases.nixos.org/nix/nix-2.36.0/install
+            echo "8388dfd4d3c3a0c2dc79f764d453eafcc244255f47c93c1958f4775af22f0353  $HOME/nix-install" | sha256sum -c -
+            sh "$HOME/nix-install" --no-daemon --no-channel-add
+            echo 'export PATH="$HOME/.nix-profile/bin:$PATH"' >> "$BASH_ENV"
+  setup-bun:
+    steps:
+      - run:
+          name: Install bun
+          command: |
+            curl -fsSL https://bun.sh/install | bash -s "bun-v1.5.0"
+            ln -sf "$HOME/.bun/bin/bun" "$HOME/.bun/bin/bunx"
+            echo 'export PATH="$HOME/.bun/bin:$PATH"' >> "$BASH_ENV"
+  setup-trufflehog:
+    steps:
+      - run:
+          name: Install trufflehog
+          command: |
+            base=https://github.com/trufflesecurity/trufflehog/releases/download/v3.99.8
+            curl -fsSL -o "$HOME/trufflehog.tar.gz" "$base/trufflehog_3.99.8_linux_amd64.tar.gz"
+            curl -fsSL -o "$HOME/trufflehog.sums" "$base/trufflehog_3.99.8_checksums.txt"
+            (cd "$HOME" && grep ' trufflehog_3.99.8_linux_amd64.tar.gz$' trufflehog.sums | awk '{print $1"  trufflehog.tar.gz"}' | sha256sum -c -)
+            mkdir -p "$HOME/.local/bin"
+            tar -xzf "$HOME/trufflehog.tar.gz" -C "$HOME/.local/bin" trufflehog
+            echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$BASH_ENV"
+
+jobs:
+  reuse:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    steps:
+      - checkout
+      - run: pip install --quiet reuse==6.3.0
+      - run: reuse lint
+
+  nix:
+    executor: nix
+    steps:
+      - checkout
+      - setup-nix
+      - run:
+          name: nix flake check (formatting, host evaluation)
+          command: nix flake check -L
+
+  secrets:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+    steps:
+      - setup-trufflehog
+      - run:
+          name: Scan history
+          command: |
+            git clone --quiet "https://github.com/farhnkrnapratma/nixos.git" "$HOME/scan"
+            trufflehog git "file://$HOME/scan" --results=verified --fail --no-update
+
+  commitlint:
+    docker:
+      - image: cimg/node:24.22
+    resource_class: small
+    steps:
+      - checkout
+      - setup-bun
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run:
+          name: Lint commit messages since develop
+          command: |
+            base=$(git merge-base HEAD origin/develop 2> /dev/null || git rev-list --max-parents=0 HEAD)
+            bunx --no-install commitlint --from "$base" --to HEAD --verbose
+
+workflows:
+  ci:
+    jobs:
+      - reuse
+      - nix
+      - secrets
+      - commitlint

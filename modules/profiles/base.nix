@@ -22,6 +22,7 @@ in
       nixpkgs
       resolved
       security
+      sops
       users
       zram
     ];

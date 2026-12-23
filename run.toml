@@ -2,23 +2,21 @@
 #
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-# Tasks for `run` (easyutils). The ones that need secrets/env.toml in plain
-# text decrypt it first and re-encrypt it on exit, even when the command fails.
+# Tasks for `run` (easyutils). Secrets live in secrets/secrets.yaml, encrypted
+# with sops; `run secrets` edits them.
 
 # format, update, check and clean, one after another
 [maintain]
 default = "run fmt && run update && run check && run clean"
 
-# encrypt the secrets if needed, then stage every change
+# stage every change
 [add]
-default = "./scripts/envcrypt --encrypt && git add -A"
+default = "git add -A"
 
-[encrypt]
-default = "./scripts/envcrypt --encrypt"
-
-[decrypt]
-default = "./scripts/envcrypt --decrypt"
-status = "./scripts/envcrypt --status"
+# edit secrets/secrets.yaml in $EDITOR; re-key it after changing .sops.yaml
+[secrets]
+default = "nix shell nixpkgs#sops -c sops secrets/secrets.yaml"
+updatekeys = "nix shell nixpkgs#sops -c sops updatekeys secrets/secrets.yaml"
 
 # REUSE license compliance
 [lint]
@@ -33,21 +31,20 @@ default = "bash .githooks/install.sh"
 default = "sudo nix-collect-garbage -d"
 
 [check]
-default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && nix flake check'
+default = "nix flake check"
 
 [fmt]
-default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && nix fmt'
+default = "nix fmt"
 
-# encrypt the secrets if needed, then push
 [push]
-default = "./scripts/envcrypt --encrypt && git push"
+default = "git push"
 
 # nixos-rebuild switch for this host
 [rebuild]
-default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && sudo nixos-rebuild switch --flake ".#$(hostname)"'
+default = 'sudo nixos-rebuild switch --flake ".#$(hostname)"'
 
 [shell]
-default = './scripts/envcrypt --decrypt && trap "./scripts/envcrypt --encrypt" EXIT && nix develop'
+default = "nix develop"
 
 [update]
 default = "nix flake update"

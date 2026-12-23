@@ -21,10 +21,10 @@ nix develop    # the development shell
 
 ```sh
 nix fmt          # format
-nix flake check  # formatting, evaluation of every host, and the script tests
+nix flake check  # formatting and evaluation of every host
 ```
 
-`secrets/env.toml` is encrypted with `scripts/envcrypt`. Never commit it decrypted: the hooks refuse a plaintext copy, and `scripts/envcrypt --status` shows its state.
+`secrets/secrets.yaml` is encrypted with [sops](https://github.com/getsops/sops); edit it with `run secrets`, never by hand. The hooks refuse a copy that is not encrypted. Who can decrypt it is set in `.sops.yaml`.
 
 ## Layout
 
@@ -32,8 +32,7 @@ nix flake check  # formatting, evaluation of every host, and the script tests
 flake.nix         inputs and outputs
 modules/hosts/    one directory per machine
 modules/          shared modules: profiles, programs, desktop, hardware, networking, system, users, home
-scripts/          envcrypt and other helpers
-tests/            script tests run by nix flake check
+secrets/          secrets.yaml, encrypted with sops
 ```
 
 ## Submitting changes

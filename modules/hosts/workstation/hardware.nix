@@ -4,10 +4,10 @@
 
 { inputs, env, ... }:
 let
-  part = env.hosts.nixed.part;
+  part = env.hosts.workstation.part;
 in
 {
-  flake.modules.nixos.nixed =
+  flake.modules.nixos.workstation =
     { modulesPath, ... }:
     {
       imports = [

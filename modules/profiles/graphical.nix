@@ -8,7 +8,7 @@ let
   hm = config.flake.modules.homeManager;
 in
 {
-  flake.modules.nixos.workstation = {
+  flake.modules.nixos.graphical = {
     imports = with nixos; [
       base
       audio
@@ -17,10 +17,10 @@ in
       network_manager
       nix_ld
     ];
-    home-manager.sharedModules = [ hm.workstation ];
+    home-manager.sharedModules = [ hm.graphical ];
   };
 
-  flake.modules.homeManager.workstation =
+  flake.modules.homeManager.graphical =
     { pkgs, ... }:
     {
       imports = with hm; [

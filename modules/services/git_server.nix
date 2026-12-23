@@ -31,6 +31,7 @@
           root-title = "git";
           enable-git-config = true;
           remove-suffix = true;
+          enable-http-clone = false;
         };
       };
 

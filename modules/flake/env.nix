@@ -33,7 +33,8 @@ let
       state_version = "26.11";
       domain = "home.arpa";
       # No local checkout: the server upgrades itself from the published flake.
-      flake = "github:farhnkrnapratma/nixos";
+      # git+https, not github:, which uses the GitHub API (60 requests/hour per IP).
+      flake = "git+https://github.com/farhnkrnapratma/nixos?ref=main";
     };
 
     users.fkp = {

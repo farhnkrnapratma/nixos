@@ -9,6 +9,7 @@
       headless
       git_server
       tailscale
+      nix_github_token
       fkp
     ];
 

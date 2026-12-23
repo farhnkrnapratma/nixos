@@ -6,13 +6,9 @@
 
 set -euo pipefail
 
-if git diff --cached --name-only --diff-filter=ACM | grep -qx 'secrets/env.toml'; then
-  if ! command -v gpg >/dev/null 2>&1; then
-    echo "Commit blocked: gpg not installed, cannot verify secrets/env.toml is encrypted." >&2
-    exit 1
-  fi
-  if ! git show :secrets/env.toml | gpg --list-packets >/dev/null 2>&1; then
-    echo "Commit blocked: staged secrets/env.toml is plain text. Run './scripts/envcrypt --encrypt' and re-stage it." >&2
+if git diff --cached --name-only --diff-filter=ACM | grep -qx 'secrets/secrets.yaml'; then
+  if ! git show :secrets/secrets.yaml | grep -q '^sops:'; then
+    echo "Commit blocked: staged secrets/secrets.yaml is not sops-encrypted. Edit it with 'run secrets'." >&2
     exit 1
   fi
 fi

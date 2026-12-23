@@ -4,12 +4,11 @@
 
 { config, ... }:
 {
-  flake.modules.nixos.nixed = {
+  flake.modules.nixos.server = {
     imports = with config.flake.modules.nixos; [
-      workstation
-      gnome
-      kernel_cachyos
-      farhan
+      headless
+      git_server
+      fkp
     ];
   };
 }

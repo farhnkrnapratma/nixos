@@ -25,7 +25,12 @@ nixos-rebuild switch --flake .#<host_name>
 ## Documentation
 
 - [Getting started](docs/01-getting-started.md): prerequisites and applying a host
-- [Structure](docs/02-structure.md): where hosts, profiles, desktops and programs live
+- [Structure](docs/02-structure.md): how modules are written and where everything lives
+- [Hosts](docs/04-hosts.md): `workstation`, `server`, the profiles, adding a host
+- [Secrets](docs/05-secrets.md): sops and age, editing, adding a host, rotating
+- [Server](docs/06-server.md): the private git server over Tailscale
+- [Tasks](docs/07-tasks.md): every `run` task
+- [Troubleshooting](docs/08-troubleshooting.md)
 - [Disclaimer](docs/03-disclaimer.md)
 
 ## License

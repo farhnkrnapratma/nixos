@@ -67,3 +67,10 @@ SPDX-License-Identifier: MIT OR Apache-2.0
   ```sh
   nixos-rebuild switch --flake .#<host_name>
   ```
+
+## Next steps
+
+- [Hosts](04-hosts.md): what each host includes and how to add one.
+- [Secrets](05-secrets.md): editing secrets and giving a new host access.
+- [Tasks](07-tasks.md): the `run` shortcuts for checking, formatting and rebuilding.
+- [Troubleshooting](08-troubleshooting.md) if a build or switch fails.

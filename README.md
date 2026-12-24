@@ -33,6 +33,8 @@ nixos-rebuild dry-build --flake .#<host>
 sudo nixos-rebuild switch --flake .#<host>
 ```
 
+`<host>` is a host name from [Hosts and profiles](docs/03-reference/01-hosts-and-profiles.md): `server` or `workstation`, for example `nixos-rebuild dry-build --flake .#server`.
+
 Before the first switch on a new machine, give it access to the secrets: follow [Apply a host](docs/01-getting-started/01-apply-a-host.md).
 
 ## Features

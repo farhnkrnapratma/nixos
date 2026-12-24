@@ -28,7 +28,7 @@ The target only accepts store paths signed by a trusted key. Push a branch and b
 Symptoms: no password works for `fkp`, Tailscale doesn't join, or sops-nix logs "no key could decrypt".
 
 1. Check that `/etc/ssh/ssh_host_ed25519_key` exists on the host.
-2. Check that its age recipient is in `.sops.yaml` and that `run secrets updatekeys` was run and committed ([Give a host access to the secrets](04-give-a-host-access-to-secrets.md)).
+2. Check that its age recipient is in `.sops.yaml` and that `run secrets.updatekeys` was run and committed ([Give a host access to the secrets](04-give-a-host-access-to-secrets.md)).
 3. Look for the decrypted files: `/run/secrets/` for normal secrets, `/run/secrets-for-users/` for the password hash.
 
 ## `git.fkp.my.id` doesn't resolve or connect

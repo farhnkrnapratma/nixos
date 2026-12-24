@@ -45,7 +45,7 @@ Targets:
 | `run clean` | Free disk space; removes old generations |
 | `run maintain` | `fmt`, `update`, `check`, `clean`, in that order |
 | `run secrets` | Edit the secrets ([Edit a secret](../02-guides/03-edit-a-secret.md)) |
-| `run secrets updatekeys` | Re-encrypt after changing `.sops.yaml` |
+| `run secrets.updatekeys` | Re-encrypt after changing `.sops.yaml` |
 | `run lint` | REUSE licence check (also runs in CI) |
 | `run hooks` | Install the `pre-commit` (TruffleHog) and `commit-msg` (commitlint) hooks |
 | `run shell` | The dev shell: easyutils, reuse, sops, ssh-to-age, shfmt, shellcheck |

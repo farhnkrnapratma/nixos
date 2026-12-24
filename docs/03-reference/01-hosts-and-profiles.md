@@ -47,7 +47,7 @@ A profile is a set of features a host starts from.
 | --- | --- |
 | `base` | NixOS: `auto_upgrade boot documentation environment firewall home_manager locale networking nix nixpkgs resolved security sops users zram`. Home Manager: `aria2 bat bun claude_code editorconfig eza fastfetch fish gh git gpg ssh starship uv vim xdg zoxide`, plus the packages `codex file github-copilot-cli shellcheck shfmt` and easyutils |
 | `graphical` | `base` + `audio cloudflare_warp fonts network_manager nix_ld`, and the `graphical` Home Manager apps (Firefox, Ghostty, VSCodium, …). The desktop (`gnome` or `cosmic`) is chosen by the host |
-| `headless` | `base` + OpenSSH with keys only (no passwords, no root login), passwordless `sudo` for `wheel`, `git` and `vim` |
+| `headless` | `base` + OpenSSH with keys only (no passwords, no root login); passwordless `sudo` for `wheel` users; the `git` and `vim` packages |
 
 ## Automatic upgrades
 

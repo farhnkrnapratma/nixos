@@ -52,7 +52,7 @@ Add a host's key to the recipients of `secrets/secrets.yaml`. Do this once per h
 4. **Re-encrypt for the new recipient list**, on the machine with the editing key:
 
    ```sh
-   run secrets updatekeys
+   run secrets.updatekeys
    ```
 
    sops shows the added recipient and asks for confirmation.

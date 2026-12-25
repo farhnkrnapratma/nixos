@@ -51,3 +51,8 @@ default = "nix flake update"
 
 [graph]
 default = "graphify update ."
+
+# check a release tag against the release standard; test runs the gate's tests
+[release]
+default = "bun scripts/release-gate.ts"
+test = "bun test scripts/"

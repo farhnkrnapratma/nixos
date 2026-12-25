@@ -18,10 +18,10 @@ One entry per host. `modules/flake/hosts.nix` turns each entry into `nixosConfig
 | `state_version` | string | `"26.11"` | `system.stateVersion`; do not change it after install |
 | `domain` | string | `"home.arpa"` | `networking.domain` |
 | `flake` | string | `"/home/fkp/Projects/nixos"` | Where the host auto-upgrades from: a local path or a `git+https` URL |
-| `part.boot` | path | `"/dev/disk/by-partlabel/EFI"` | EFI partition (workstation only) |
-| `part.root` | path | `"/dev/disk/by-uuid/…"` | LUKS partition (workstation only) |
+| `part.boot` | string | `"/dev/disk/by-partlabel/EFI"` | EFI partition (workstation only) |
+| `part.root` | string | `"/dev/disk/by-uuid/…"` | LUKS partition (workstation only) |
 | `part.luks` | string | `"luks"` | LUKS mapping name (workstation only) |
-| `part.mapper` | path | `"/dev/mapper/luks"` | Opened root device (workstation only) |
+| `part.mapper` | string | `"/dev/mapper/luks"` | Opened root device (workstation only) |
 
 ## `env.users.<name>`
 

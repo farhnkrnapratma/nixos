@@ -28,7 +28,7 @@ nix flake check  # formatting and evaluation of every host
 
 ## Layout
 
-```
+```text
 flake.nix         inputs and outputs
 modules/hosts/    one directory per machine
 modules/          shared modules: profiles, programs, desktop, hardware, networking, system, users, home

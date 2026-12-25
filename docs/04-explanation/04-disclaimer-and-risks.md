@@ -35,6 +35,12 @@ There is no obligation to provide support, maintenance, updates or fixes. This d
 
 Report problems at <https://github.com/farhnkrnapratma/nixos/issues>.
 
+## See also
+
+- [env.nix](../03-reference/02-env-nix.md): the values to replace before a first switch
+- [Apply a host](../01-getting-started/01-apply-a-host.md): a first install, step by step
+- [Server access](03-server-access.md): what the server exposes and why
+
 ---
 
 ← [Server access](03-server-access.md) · [Index](../README.md)

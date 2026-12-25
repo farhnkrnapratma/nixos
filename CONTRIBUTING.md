@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 # Contributing
 
+Everyone taking part in this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 This is a personal NixOS configuration, so changes are mostly made by its owner. Fixes and suggestions are still welcome.
 
 ## Setup

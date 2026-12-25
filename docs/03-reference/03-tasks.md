@@ -32,6 +32,8 @@ Targets:
   shell               nix develop
   update              nix flake update
   graph               graphify update .
+  release             bun scripts/release-gate.ts
+  release.test        bun test scripts/
 ```
 
 ## All tasks
@@ -52,6 +54,8 @@ Targets:
 | `run add` | Stage everything |
 | `run push` | Push the current branch |
 | `run graph` | Refresh the code graph after editing modules |
+| `run release vX.Y.Z` | Check a release tag before pushing it ([CONTRIBUTING](../../CONTRIBUTING.md#releasing)) |
+| `run release.test` | Run the release gate's tests (also in CI) |
 
 ## See also
 

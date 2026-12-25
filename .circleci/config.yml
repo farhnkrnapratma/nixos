@@ -88,6 +88,31 @@ jobs:
             base=$(git merge-base HEAD origin/develop 2> /dev/null || git rev-list --max-parents=0 HEAD)
             bunx --no-install commitlint --from "$base" --to HEAD --verbose
 
+  release-gate-test:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+    steps:
+      - checkout
+      - setup-bun
+      - run: bun test scripts/
+
+  release-gate:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+    steps:
+      - checkout
+      - setup-bun
+      - run:
+          name: Fetch every release tag
+          command: git fetch --quiet --force --tags origin
+      - run:
+          name: Check the tag against the release standard
+          command: bun scripts/release-gate.ts "$CIRCLE_TAG" --notes notes.md
+      - store_artifacts:
+          path: notes.md
+
 workflows:
   ci:
     jobs:
@@ -95,3 +120,12 @@ workflows:
       - nix
       - secrets
       - commitlint
+      - release-gate-test
+  release:
+    jobs:
+      - release-gate:
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/

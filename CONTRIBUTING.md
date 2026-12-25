@@ -41,6 +41,16 @@ secrets/          secrets.yaml, encrypted with sops
 - Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org) format and sign them off with `git commit -s`. The `commit-msg` hook checks both.
 - Keep `nix flake check` passing.
 
+## Releasing
+
+Versions follow ZeroVer: the major number is always 0, so there is never a `1.0.0`. Each cycle goes `0.y.z-alpha.N` → `-beta.N` → `-rc.N` → `0.y.z`, and each release moves exactly one step. A release tag must fall on a later calendar day (Asia/Jakarta) than the previous one, unless it is a hotfix: the tag message starts with `hotfix:` and the commit comes from a `hotfix/*` branch.
+
+1. On a `release/X.Y.Z` branch, move the `## [Unreleased]` entries of `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`, dated the day you tag. Merge it into `main`.
+2. Check and push the signed tag: `run release vX.Y.Z`, then `git tag -s vX.Y.Z -m "chore(release): X.Y.Z"` and `git push origin vX.Y.Z`.
+3. The `release-gate` job checks the tag against these rules and its signature against `KEYS`, and stores that changelog section as `notes.md`. Create the GitHub release from it: `gh release create vX.Y.Z --verify-tag --notes-file notes.md`, adding `--prerelease` for a version with a `-`.
+
+`run release.test` runs the gate's tests.
+
 ## Reporting security issues
 
 Do not open a public issue for a vulnerability. See [SECURITY.md](SECURITY.md).

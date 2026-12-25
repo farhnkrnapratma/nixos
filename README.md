@@ -58,6 +58,7 @@ Before the first switch on a new machine, give it access to the secrets: follow 
 ## Contributing, security and license
 
 - Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Code of conduct: everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Security: report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 - License: [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
 - Contact: [fkp.my.id](https://fkp.my.id) · [contact@fkp.my.id](mailto:contact@fkp.my.id) · `@farhnkrnapratma` on Matrix and Libera.Chat.

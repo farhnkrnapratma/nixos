@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2027 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# git-cliff drafts the next CHANGELOG.md section from Conventional Commits.
+# Usage: git cliff --unreleased --tag vX.Y.Z[-alpha.YYYYMMDD.N] --with-tag-message "<one-paragraph summary>" --prepend CHANGELOG.md
+# Then edit the draft by hand: the changelog stays curated, and release-gate reads the dated section.
+
+[changelog]
+# Keep this header identical to the top of CHANGELOG.md: --prepend removes it from the file and writes it back above the new section.
+header = """
+# Changelog
+
+All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html), and each release moves one step through `X.Y.Z-alpha.YYYYMMDD.N`, `-beta.YYYYMMDD.N`, `-rc.YYYYMMDD.N` and `X.Y.Z`, where `YYYYMMDD` is the tag's day (Asia/Jakarta) and `N` starts at 1 each day.
+
+## [Unreleased]
+"""
+body = """
+{% if version %}\
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+## [Unreleased]
+{% endif %}\
+{% if message %}
+{{ message | trim }}
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+
+{% for commit in commits %}\
+- {% if commit.breaking %}**Breaking:** {% endif %}{{ commit.message | split(pat="\n") | first | trim | upper_first }}
+{% endfor %}\
+{% endfor %}\
+"""
+footer = ""
+trim = false
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+require_conventional = false
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+(-(alpha|beta|rc)\\.[0-9]{8}\\.[0-9]+)?$"
+topo_order = false
+sort_commits = "oldest"
+# Keep a Changelog groups, in its order. Commits that do not change what users get are left out.
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Added" },
+  { message = "^perf", group = "<!-- 1 -->Changed" },
+  { message = "^revert", group = "<!-- 1 -->Changed" },
+  { message = "^fix\\(security\\)", group = "<!-- 5 -->Security" },
+  { message = "^fix", group = "<!-- 4 -->Fixed" },
+  { message = "^(refactor|docs|style|test|ci|build|chore)", skip = true },
+]

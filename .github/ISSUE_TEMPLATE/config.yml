@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2027 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/farhnkrnapratma/nixos/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue. See SECURITY.md.
+  - name: Other questions
+    url: mailto:contact@fkp.my.id
+    about: For anything that is not a bug or a feature request.

@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
+#
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Tasks for `run` (easyutils). Secrets live in secrets/secrets.yaml, encrypted
+# with sops; `run secrets` edits them.
+
+# format, update, check and clean, one after another
+[maintain]
+default = "run fmt && run update && run check && run clean"
+
+# stage every change
+[add]
+default = "git add -A"
+
+# edit secrets/secrets.yaml in $EDITOR; re-key it after changing .sops.yaml
+[secrets]
+default = "nix shell nixpkgs#sops -c sops secrets/secrets.yaml"
+updatekeys = "nix shell nixpkgs#sops -c sops updatekeys secrets/secrets.yaml"
+
+# REUSE license compliance
+[lint]
+default = "nix shell nixpkgs#reuse -c reuse lint"
+
+# the TruffleHog pre-commit hook
+[hooks]
+default = "bash .githooks/install.sh"
+
+# remove garbage and old generations
+[clean]
+default = "sudo nix-collect-garbage -d"
+
+[check]
+default = "nix flake check"
+
+[fmt]
+default = "nix fmt"
+
+[push]
+default = "git push"
+
+# nixos-rebuild switch for this host
+[rebuild]
+default = 'sudo nixos-rebuild switch --flake ".#$(hostname)"'
+
+[shell]
+default = "nix develop"
+
+# update flake.lock; when it changed and nix flake check passes, commit it to develop and push
+[update]
+default = "bash scripts/update.sh"
+
+[graph]
+default = "graphify update ."
+
+# check a release tag against the release standard; test runs the gate's tests
+[release]
+default = "bun scripts/release-gate.ts"
+test = "bun test scripts/"
